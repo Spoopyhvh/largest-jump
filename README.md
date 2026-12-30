@@ -1,5 +1,7 @@
 # The largest jump
 
+> **Archive of the original ten papers.** The [current edition](https://github.com/Spoopyhvh/largest-jump) focuses on two standalone permutation papers. The original files below remain available under the [MIT License](LICENSE).
+
 Mathematics sprint · 29 December 2026 · Research drafts for independent review
 
 This repository presents proposed proofs for three questions about the largest gap between neighboring entries in a permutation. It also includes shorter notes on graph theory and generating functions. These drafts are open for independent review.
