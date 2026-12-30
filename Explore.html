@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>The largest jump · A permutation explorer</title>
+<style>
+:root {
+  --paper:#f8f7f2; --ink:#102f36; --dim:#455d60; --rule:#cbd5cf;
+  --teal:#006b64; --soft:#d7ece6; --accent:#ae381b; --warm:#fbe9da;
+  --gold:#f9d77b; --focus:#a12b60; --white:#fffefa;
+  --book:Georgia,Cambria,"Times New Roman",serif;
+  --ui:"Segoe UI",system-ui,sans-serif;
+}
+* {box-sizing:border-box}
+body {margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 var(--ui); font-variant-numeric:tabular-nums}
+main {width:min(1120px,92%); margin:0 auto; padding:24px 0 36px}
+h1,h2,p {margin:0}
+h1,h2 {font-family:var(--book); font-weight:normal; letter-spacing:-.025em; line-height:1.1}
+h1 {font-size:clamp(37px,5vw,60px); margin:24px 0 12px}
+h2 {font-size:clamp(24px,2.2vw,32px)}
+b {font-weight:650}
+a {color:var(--teal); text-underline-offset:3px}
+button,select {font:inherit; font-weight:600; color:inherit; border:1px solid var(--rule); padding:8px 14px;
+  border-radius:5px; background:var(--white); cursor:pointer; min-height:42px}
+button:hover,select:hover {border-color:var(--teal); background:var(--soft)}
+:focus-visible {outline:3px solid var(--focus); outline-offset:3px}
+.mast,.row,.choices,.actions,.eq,.measure,.legend,.hist {display:flex; align-items:center; gap:12px}
+.mast {border-bottom:1px solid var(--ink); padding-bottom:16px; justify-content:space-between; gap:8px}
+.mast .brand {display:flex; align-items:center; gap:12px}
+.caps,.mast {font-size:12px; color:var(--teal); font-weight:700; letter-spacing:.12em; text-transform:uppercase}
+.mast .tag {letter-spacing:.06em; color:var(--dim)}
+.dek {font:19px/1.5 var(--book); max-width:820px; color:var(--dim)}
+.choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px;
+  border-block:1px solid var(--rule); padding:16px 0; margin:24px 0 32px}
+.choices label {display:flex; align-items:center; gap:12px; justify-content:space-between; font-size:15px; font-weight:600}
+.choices i {font:italic 21px var(--book); color:var(--teal); margin-left:4px}
+.choices select {min-width:76px; font-size:18px; padding:6px 12px}
+.choices label+label {border-left:1px solid var(--rule); padding-left:24px}
+.grid {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.graph {padding-right:32px}
+.outcome {border-left:1px solid var(--rule); padding-left:32px}
+.row {justify-content:space-between; flex-wrap:wrap}
+.verdict {font-size:14px;font-weight:650; color:var(--teal); padding:4px 10px; background:var(--soft); border-radius:4px}
+.verdict.bad,.fail {color:var(--accent)}
+.verdict.bad {background:var(--warm)}
+.help {font-size:14px;color:var(--dim);margin-top:8px}
+.board {position:relative;margin-top:16px}
+#plot {height:230px;display:block;width:100%;overflow:visible}
+#plot circle {cursor:pointer}
+#plot circle:hover {stroke-width:3.5px}
+#plot text {pointer-events:none}
+#numbers {display:grid;gap:4px;margin-top:4px}
+#numbers button {font-family:var(--book);font-weight:normal;font-size:23px;padding:4px 0;min-height:44px}
+#numbers button[aria-pressed="true"] {background:var(--ink);color:white;outline:2px solid var(--ink);outline-offset:1px}
+.legend {flex-wrap:wrap;justify-content:space-between;gap:8px;margin:16px 0 12px}
+.measure {gap:8px; font-size:14px}
+.measure b {font-size:18px}
+.swatch {width:12px;height:12px;display:inline-block;border:1.5px solid var(--ink);border-radius:50%;background:var(--gold)}
+.dash {width:22px;display:inline-block;border-top:3px solid var(--teal)}
+.fail .dash {border-color:var(--accent);border-top-style:dashed}
+.actions {flex-wrap:wrap;gap:8px;margin-top:16px}
+.actions button {font-size:14px}
+button.primary {background:var(--teal);border-color:var(--teal);color:white}
+button.primary:hover {background:var(--ink)}
+button.plain {color:var(--teal);background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+#explain {font-size:14px;color:var(--dim);min-height:42px}
+.eq {font:normal clamp(34px,4vw,52px)/1.15 var(--book);gap:12px;margin:12px 0 4px;letter-spacing:-.04em}
+#num {color:var(--teal)}
+.eq .divide {font-weight:normal;color:#778783}
+#share {font-weight:700;color:var(--teal);font-size:18px}
+#fraction {font-size:15px;color:var(--dim);max-width:390px}
+.lab {border-top:1px solid var(--rule);padding-top:20px;margin-top:24px}
+.lab h3 {font:normal 20px/1.25 var(--book); margin:0 0 4px}
+#histogram {margin-top:12px;display:grid;gap:4px}
+.hist {gap:10px; width:100%; justify-content:space-between; border:1px solid transparent; padding:6px 8px; min-height:36px; font-size:14px; font-weight:500; background:transparent}
+.hist[aria-pressed=true] {border-color:var(--teal); color:var(--teal); background:var(--white);font-weight:700}
+.hist .limit {width:40px;text-align:left}
+.hist .bar {flex:1; background:#e0e6df;height:10px;overflow:hidden}
+.hist .bar i {display:block; background:#7a9e97; height:100%}
+.hist[aria-pressed=true] i {background:var(--teal)}
+.hist .count {min-width:58px;text-align:right}
+.read {border-top:1px solid var(--ink);margin-top:28px;padding:24px 0 4px;display:grid;grid-template-columns:1fr 2fr;gap:32px}
+.read p {max-width:790px;line-height:1.6}
+.read p+p {margin-top:12px}
+.read .links {font-size:14px;display:flex;flex-wrap:wrap;gap:8px 24px}
+#message {min-height:22px}
+.sr {position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(max-width:960px) {
+ .choices {gap:12px}.choices label+label {padding-left:12px}
+ .choices label {font-size:14px}.choices select {min-width:64px}
+ .graph {padding-right:24px}.outcome {padding-left:24px}
+ .grid {grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+}
+@media(max-width:760px) {
+ .grid,.read {display:block}.outcome {border-left:0; border-top:1px solid var(--ink);margin-top:24px; padding:24px 0 0}
+ .choices {margin-bottom:24px}.choices label {align-items:stretch;flex-direction:column; gap:6px}
+ .choices label span {line-height:1.25;flex:1}
+ .choices {align-items:stretch}.choices label+label {border:0; padding:0}
+ .choices select {width:100%;min-width:0}
+ .graph {padding:0}#plot {height:210px}
+ .read h2 {margin-bottom:12px} .mast .tag {display:none}
+ .dek {font-size:18px} .read p {font-size:15px}
+}
+@media(max-width:430px) {
+ .choices {gap:8px}.choices i {font-size:17px; margin-left:0}
+ .choices label {font-size:13px} #plot {height:190px}
+ .actions button {padding:8px 10px} .legend {display:grid;gap:4px}
+ .hist {min-height:40px} #explain {min-height:0}
+ .actions button.plain {padding-inline:4px}
+ .row h2 {font-size:23px}.verdict {font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="mast">
+ <div class="brand"><svg viewBox="0 0 46 26" width="46" height="26" aria-hidden="true">
+  <path d="M4 5L17 21L29 11L42 16" fill="none" stroke="currentColor" stroke-width="2.5"/>
+  <g fill="currentColor"><circle cx="4" cy="5" r="3.5"/><circle cx="17" cy="21" r="3.5"/><circle cx="29" cy="11" r="3.5"/><circle cx="42" cy="16" r="3.5"/></g>
+ </svg>Permutation explorer</div>
+ <span class="tag">Exact enumeration &nbsp; / &nbsp; 29 December 2026</span>
+</header>
+<h1>How big is the jump?</h1>
+<p class="dek">Arrange the numbers from 1 to <i>n</i>. Limit how many can appear in increasing order, even if you skip some. How often can you also keep neighboring values close together?</p>
+<noscript>Enable JavaScript to enumerate the permutations locally.</noscript>
+<section class="choices" aria-label="Counting rules">
+ <label><span>Length <i>n</i></span><select id="size" aria-label="Permutation length"></select></label>
+ <label><span>Longest rise allowed <i>d</i></span><select id="rise" aria-label="Maximum increasing subsequence length"></select></label>
+ <label><span>Largest jump allowed <i>m</i></span><select id="bound" aria-label="Maximum adjacent jump"></select></label>
+</section>
+<div class="grid">
+ <section class="graph" aria-labelledby="your">
+  <div class="row"><h2 id="your">Your arrangement</h2><span class="verdict" id="verdict" aria-live="polite"></span></div>
+  <p class="help" id="message" aria-live="polite">Select two numbers to swap their positions.</p>
+  <div class="board"><svg id="plot" role="img" aria-label="Permutation plot"></svg>
+  <div id="numbers" role="group" aria-label="Choose two numbers to swap"></div></div>
+  <div class="legend"><span class="measure" id="lisStat"><span class="swatch"></span>Longest rise <b id="lis"></b></span>
+   <span class="measure" id="jumpStat"><span class="dash"></span>Largest jump <b id="jump"></b></span></div>
+  <p id="explain"></p>
+  <div class="actions">
+   <button id="valid" class="primary">Show a match</button>
+   <button id="shuffle">Shuffle</button>
+   <button id="reset" class="plain">Reset</button>
+  </div>
+ </section>
+ <section class="outcome" aria-labelledby="totalTitle">
+  <h2 id="totalTitle">How many pass?</h2>
+  <div role="status" aria-atomic="true"><div class="eq"><span id="num"></span><span class="divide">/</span><span id="den"></span></div>
+  <p id="fraction"><span id="share"></span> <span id="summary"></span></p></div>
+  <div class="lab"><h3>Counts by jump limit</h3>
+  <p class="help">Choose a row to apply that limit. Each bar includes all smaller jumps.</p>
+  <div id="histogram"></div></div>
+  <p class="help" id="enumerated"></p>
+ </section>
+</div>
+<section class="read"><h2>From six numbers<br>to the open problem</h2>
+<div><p>With six numbers and no increasing subsequence of length four, there are 513 arrangements. Exactly 111 keep every jump at three or below. The fraction becomes much harder to pin down when the length grows.</p>
+<p>Our draft proof predicts how fast this fraction approaches a limiting curve. For a fixed rise limit of at least two, the largest error across all jump limits has order <i>n</i><sup>−1/4</sup>. Increasing the length sixteenfold halves that power-law scale. Individual small examples can behave differently.</p>
+<p class="links"><a href="output/pdf/Jump-problem.pdf">Read the proof collection</a><a href="https://research.luminaryoddities.org/LO-2026-0648/v/4/files/permutations_bounded_jumps_no_long_increasing_subsequence_ed4.pdf#page=22" target="_blank" rel="noopener noreferrer">Original questions in §10 ↗</a></p>
+</div></section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const fmt = x => x.toLocaleString("en-US");
+const initial = [6,3,4,5,2,1];
+let order = initial.slice(), selected = -1;
+const counts = new Map();
+const config = () => [+$("size").value, +$("rise").value, +$("bound").value];
+function list(id,low,high,value) {
+  const select=$(id);
+  select.replaceChildren();
+  for(let i=low;i<=high;i++) select.add(new Option(i,i));
+  select.value=String(Math.max(low,Math.min(high,value)));
+}
+function setup(n,d,m) {
+  list("size",3,8,n);list("rise",2,n,d);list("bound",1,n-1,m);
+}
+// Growing subsequences ending at each slot. Recover an actual witness by
+// following the selected predecessors, so the highlighted numbers are exact.
+function stats(a) {
+  const sizes=a.map(()=>1), prior=a.map(()=>-1);
+  let last=0,jump=0,at=0;
+  for(let i=1;i<a.length;i++) {
+    for(let j=0;j<i;j++) if(a[j]<a[i] && sizes[j]+1>sizes[i]) {
+      sizes[i]=sizes[j]+1;prior[i]=j;
+    }
+    if(sizes[i]>sizes[last]) last=i;
+    const diff=Math.abs(a[i]-a[i-1]);
+    if(diff>jump){jump=diff;at=i-1}
+  }
+  const chain=[];
+  for(let i=last;i>=0;i=prior[i]) chain.unshift(i);
+  return {chain,jump,at};
+}
+// Visit every permutation, tabulating by increasing length and exact maximum
+// jump. For each jump limit retain a matching example without storing all words.
+function enumerate(n) {
+  if(counts.has(n)) return counts.get(n);
+  const table=Array.from({length:n+1},()=>Array(n).fill(0));
+  const samples=Array.from({length:n+1},()=>Array(n).fill(null));
+  let total=0;
+  const a=Array.from({length:n},(_,i)=>i+1);
+  function visit(k) {
+    if(k===n) {
+      const {chain,jump}=stats(a), len=chain.length;
+      table[len][jump]++; total++;
+      if(!samples[len][jump]) samples[len][jump]=a.slice();
+      return;
+    }
+    for(let j=k;j<n;j++) {
+      [a[k],a[j]]=[a[j],a[k]];
+      visit(k+1);
+      [a[k],a[j]]=[a[j],a[k]];
+    }
+  }
+  visit(0);
+  const result={table,samples,total};counts.set(n,result);return result;
+}
+function shuffled(a) {
+  const b=a.slice();
+  for(let k=b.length-1;k>0;k--) {
+    const i=Math.floor(Math.random()*(k+1));
+    [b[k],b[i]]=[b[i],b[k]];
+  }
+  return b;
+}
+function findMatch(n,d,m) {
+  const {samples}=enumerate(n);
+  const candidates=[];
+  for(let j=m;j>=1;j--) for(let i=d;i>=1;i--) {
+    const a=samples[i][j];
+    if(a) candidates.push(a);
+  }
+  return (candidates.find(a=>String(a)!==String(order))||candidates[0]).slice();
+}
+function glyph(kind,attrs,content="") {
+  const shape=document.createElementNS("http://www.w3.org/2000/svg",kind);
+  for(const [key,value] of Object.entries(attrs)) shape.setAttribute(key,value);
+  shape.textContent=content;
+  $("plot").append(shape);
+}
+function draw() {
+  const [n,d,m]=config(), {chain,jump}=stats(order), svg=$("plot");
+  const width=svg.clientWidth,height=svg.clientHeight;
+  if(width===0) return;
+  svg.replaceChildren();
+  svg.setAttribute("viewBox","0 0 "+width+" "+height);
+  svg.setAttribute("aria-label","Values "+order.join(", ")+". A longest increasing subsequence is "+chain.map(i=>order[i]).join(", ")+".");
+  const x=i=>(i+.5)*(width+4)/n-2;
+  const y=v=>18+(height-36)*(n-v)/(n-1);
+  for(let j=1;j<=n;j++) glyph("line",{x1:0,x2:width,y1:y(j),y2:y(j),stroke:"#dce3dc","stroke-width":1});
+  order.forEach((value,i)=>{
+    glyph("line",{x1:x(i),x2:x(i),y1:y(value),y2:height+2,stroke:"#b5c8bf","stroke-dasharray":"3 5"});
+    if(i===0) return;
+    const prev=order[i-1],gap=Math.abs(value-prev), bad=gap>m;
+    const mx=(x(i)+x(i-1))/2, my=(y(value)+y(prev))/2;
+    const color=bad?"#ae381b":"#006b64";
+    glyph("line",{x1:x(i-1),x2:x(i),y1:y(prev),y2:y(value),stroke:color,"stroke-width":gap===jump?4:2.5,"stroke-dasharray":bad?"7 4":"none"});
+    if(width/n>54 || Math.abs(y(value)-y(prev))>42) {
+      glyph("rect",{x:mx-10,y:my-10,width:20,height:20,rx:3,fill:bad?"#fbe9da":"#f8f7f2"});
+      glyph("text",{x:mx,y:my+4,"text-anchor":"middle","font-weight":700,"font-size":12,fill:color},gap);
+    }
+  });
+  order.forEach((value,i)=>{
+    const marked=chain.includes(i);
+    glyph("circle",{"data-slot":i,cx:x(i),cy:y(value),r:width/n<45?11:14,fill:selected===i?"#102f36":marked?"#f9d77b":"#fffefa",stroke:"#102f36","stroke-width":marked?2.5:1.5});
+    glyph("text",{"data-slot":i,x:x(i),y:y(value)+5,"text-anchor":"middle","font-size":14,"font-weight":700,fill:selected===i?"#fffefa":"#102f36"},value);
+  });
+}
+function showOrder(message) {
+  const [,d,m]=config(), {chain,jump,at}=stats(order);
+  const tooLong=chain.length>d, tooFar=jump>m;
+  const verdict=$("verdict");
+  verdict.textContent=tooLong && tooFar?"Fails both limits":tooLong?"Rise too long":tooFar?"Jump too large":"Passes both limits";
+  verdict.classList.toggle("bad",tooLong||tooFar);
+  $("lisStat").classList.toggle("fail",tooLong);
+  $("jumpStat").classList.toggle("fail",tooFar);
+  $("lis").textContent=chain.length+" / "+d;
+  $("jump").textContent=jump+" / "+m;
+  $("explain").textContent="Gold marks a longest increasing subsequence ("+chain.map(i=>order[i]).join(" → ")+"). The step from "+order[at]+" to "+order[at+1]+" has size "+jump+"."+(tooFar?" Dashed lines exceed the jump limit.":"");
+  $("message").textContent=message||"Select two numbers to swap their positions.";
+  const slots=$("numbers");
+  if(slots.children.length!==order.length) {
+    slots.replaceChildren();
+    slots.style.gridTemplateColumns="repeat("+order.length+",1fr)";
+    order.forEach((_,i)=>{
+      const button=document.createElement("button");
+      button.addEventListener("click",()=>pick(i));
+      slots.append(button);
+    });
+  }
+  order.forEach((v,i)=>{
+    const bt=slots.children[i];
+    bt.setAttribute("aria-label","Slot "+(i+1)+", value "+v);
+    bt.setAttribute("aria-pressed",String(i===selected));
+    bt.textContent=v;
+  });
+  draw();
+}
+function pick(i) {
+  if(selected===-1) {
+    selected=i;
+    showOrder("Selected "+order[i]+". Choose another number, or select it again to cancel.");
+  } else {
+    const j=selected; selected=-1;
+    [order[i],order[j]]=[order[j],order[i]];
+    showOrder(j===i?"Selection canceled.":"Swapped "+order[i]+" and "+order[j]+". Select two more to swap.");
+  }
+}
+function refresh() {
+  selected=-1;
+  const [n,d,m]=config(), {table,total}=enumerate(n), cumulative=[0];
+  for(let j=1;j<n;j++) {
+    let sum=cumulative[j-1];
+    for(let i=1;i<=d;i++) sum+=table[i][j];
+    cumulative.push(sum);
+  }
+  const den=cumulative[n-1],num=cumulative[m];
+  $("num").textContent=fmt(num);$("den").textContent=fmt(den);
+  $("share").textContent=(100*num/den).toLocaleString("en-US",{maximumFractionDigits:2})+"%";
+  $("summary").textContent="of the arrangements with a longest rise of at most "+d+" also keep every jump at "+m+" or less.";
+  $("enumerated").textContent="All "+fmt(total)+" arrangements of length "+n+" were checked in this browser.";
+  const box=$("histogram");
+  if(box.children.length!==n-1) {
+    box.replaceChildren();
+    for(let j=1;j<n;j++) {
+      const bt=document.createElement("button");bt.className="hist";
+      bt.innerHTML='<span class="limit"></span><span class="bar"><i></i></span><span class="count"></span>';
+      bt.addEventListener("click",()=>{$("bound").value=j;refresh()});
+      box.append(bt);
+    }
+  }
+  for(let j=1;j<n;j++) {
+    const bt=box.children[j-1];
+    bt.setAttribute("aria-label","Limit "+j+", "+fmt(cumulative[j])+" arrangements");
+    bt.setAttribute("aria-pressed",String(m===j));
+    bt.querySelector(".limit").textContent="≤ "+j;
+    bt.querySelector(".bar i").style.width=100*cumulative[j]/den+"%";
+    bt.querySelector(".count").textContent=fmt(cumulative[j]);
+  }
+  showOrder();
+}
+$("plot").addEventListener("click",e=>{
+  const i=e.target.getAttribute("data-slot");
+  if(i!==null) pick(Number(i));
+});
+$("size").addEventListener("change",()=>{
+  const [n,d,m]=config();
+  list("rise",2,n,d);list("bound",1,n-1,m);
+  order=findMatch(...config());refresh();
+});
+for(const id of ["rise","bound"]) $(id).addEventListener("change",refresh);
+$("shuffle").addEventListener("click",()=>{
+  let next=shuffled(order);
+  if(String(next)===String(order)) next.push(next.shift());
+  order=next;selected=-1;showOrder();
+});
+$("valid").addEventListener("click",()=>{
+  const a=findMatch(...config());
+  const same=String(a)===String(order);
+  order=a;selected=-1;showOrder(same?"This is the only arrangement that passes both limits.":"Here is an arrangement that passes both limits.");
+});
+$("reset").addEventListener("click",()=>{order=initial.slice();setup(6,3,3);refresh()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){selected=-1;showOrder()}});
+setup(6,3,3);refresh();
+new ResizeObserver(draw).observe($("plot"));
+</script>
+</body>
+</html>
+

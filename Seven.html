@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Seven vertices · A connected zero forcing puzzle</title>
+<style>
+:root{--ink:#0c303a;--dim:#445e63;--teal:#006961;--light:#dceee7;--paper:#f8f7f2;--white:#fffefa;--gold:#fae19a;--blue:#124f95;--edge:#c3d2ce;--book:Georgia,Cambria,serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}main{width:min(1120px,92%);margin:auto;padding:27px 0 36px}
+p,h1,h2{margin:0}a{color:var(--teal);text-underline-offset:3px}button{color:inherit;font:inherit;cursor:pointer;border:1px solid var(--edge);background:var(--white);border-radius:6px;min-height:42px;font-weight:600;padding:7px 13px}
+button:disabled{opacity:.52;cursor:default}button:not(:disabled):hover{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}:focus-visible{outline:3px solid #a52756;outline-offset:3px}
+.eyebrow{font-size:12px;letter-spacing:.13em;font-weight:750;color:var(--teal);text-transform:uppercase}.mast{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--edge);padding-bottom:15px;gap:14px}.mast a{font-size:14px}
+h1{font:normal clamp(39px,5vw,63px)/1.1 var(--book);letter-spacing:-.03em;margin:25px 0 10px}h2{font:normal 27px/1.2 var(--book);margin:0 0 9px}.intro{color:var(--dim);max-width:840px;font-size:17px}
+.grid{display:grid;grid-template-columns:1.04fr 1fr;gap:22px;align-items:stretch;margin:26px 0 18px}
+article{border:1px solid var(--edge);background:var(--white);border-radius:12px;padding:23px;min-width:0}
+.tabs,.actions,.legend{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.tabs > span{margin-right:auto;font-weight:650}.tabs button{min-width:44px}.tabs [aria-pressed=true],.primary{color:white;background:var(--teal);border-color:var(--teal)}
+#board{width:100%;position:relative;aspect-ratio:500 / 282;margin:7px 0}#board svg{position:absolute;inset:0;width:100%;height:100%}.vertex{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border:2px solid var(--ink);color:var(--ink);font-size:16px;border-radius:50%;width:clamp(32px,9%,44px);aspect-ratio:1;min-height:0;padding:0;line-height:1}.initial,.forced{background:var(--blue);border-color:var(--blue);color:white}.forced{background:#bcd8fa;border-color:var(--blue);color:#0e3968}.legend{color:var(--dim);font-size:13px;gap:17px}.legend span{display:flex;gap:6px;align-items:center}.dot{width:13px;height:13px;border-radius:50%;display:inline-block;border:1px solid var(--blue)}
+.actions{margin:16px 0 12px}.actions button{flex:1 1 auto;font-size:15px}.status{min-height:77px;color:var(--ink);border-left:3px solid var(--teal);background:#f0f6f3;padding:11px 14px;font-size:15px}
+.small{font-size:14px;color:var(--dim)}table{width:100%;margin:17px 0 9px;border-spacing:4px;table-layout:fixed;text-align:center}th{font-size:14px;color:var(--dim);font-weight:650}td,th{padding:0}th:first-child{width:17%}thead th{padding-bottom:6px}.cell{width:100%;border-color:transparent;padding:0;background:#f2f5f2;color:var(--dim);font-weight:500}.winner{background:var(--gold);color:var(--ink);font-weight:750}.cell[aria-pressed=true]{border:2px solid var(--teal);color:var(--teal);font-weight:750}.current{color:var(--teal)}
+.explain{border-top:1px solid var(--edge);margin-top:19px;padding-top:18px}.explain p+p{margin-top:11px}.proof{background:var(--ink);color:white;border-radius:12px;padding:21px 24px;display:grid;grid-template-columns:minmax(190px,1fr) 3fr;align-items:center;gap:25px}.proof h2{margin:0}.proof em{font-family:var(--book);color:#fae19a}.foot{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap;padding-top:17px;font-size:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}main{max-width:600px}.proof{grid-template-columns:1fr;gap:10px}}
+@media(max-width:510px){article{padding:14px}main{padding-top:17px}.grid{gap:14px;margin-top:20px}.tabs{gap:4px}.tabs button{min-width:35px;padding:4px 7px}.tabs>span{font-size:14px}.mast{align-items:flex-start;flex-direction:column;gap:6px}.legend{gap:9px;font-size:12px}.vertex{width:clamp(27px,9%,40px);font-size:14px}th{font-size:12px}table{border-spacing:2px}.actions button{font-size:14px;padding:6px 8px}.proof{padding:18px}.cell{font-size:15px}h2{font-size:24px}}
+</style>
+</head>
+<body>
+<main>
+<header class="mast"><p class="eyebrow">Graph theory &nbsp; / &nbsp; Connected zero forcing</p><a href="output/pdf/One-cycle-graphs.pdf">Read the four-page proof ↗</a></header>
+<h1>Can one graph win at every size?</h1>
+<p class="intro">Take seven vertices, one cycle and one leaf. Pick a connected set of starting vertices. A blue vertex with exactly one white neighbor can turn it blue. You win when all seven are blue.</p>
+<div class="grid">
+<article>
+<div class="tabs" id="choices"><span>Cycle length</span></div>
+<div id="board" role="group" aria-label="Graph. Choose numbered vertices to change the starting set."><svg viewBox="0 0 500 282" aria-hidden="true"></svg></div>
+<div class="legend"><span><i class="dot initial"></i>Starting set</span><span><i class="dot forced"></i>Forced</span><span><i class="dot"></i>White</span></div>
+<div class="actions"><button class="primary" id="step">One move</button><button id="next">Next winning set</button><button id="clear">Clear</button></div>
+<p id="status" class="status" aria-live="polite"></p>
+</article>
+<article>
+<h2>Count all winning starts</h2>
+<p class="small">Rows give the cycle length. Columns give the starting size. Choose a count to try a winning set. Gold marks the highest counts for sizes two and four.</p>
+<table aria-label="Counts of connected zero forcing sets by cycle length and starting size"><thead><tr><th scope="col">Cycle</th></tr></thead><tbody></tbody></table>
+<p id="caption" class="small" aria-live="polite"></p>
+<div class="explain"><h2>The lead changes hands</h2>
+<p>With <b>two</b> starting vertices, the six-cycle wins outright. It has <b>6</b> winning pairs, one for each cycle edge.</p>
+<p>With <b>four</b> starting vertices, the five-cycle wins. Its two-edge tail gives it <b>10</b> winning sets to the six-cycle’s <b>9</b>.</p></div>
+</article>
+</div>
+<section class="proof"><h2>Why this proves it</h2><p>With only one leaf, the part outside the cycle must be a single path. These four rows therefore cover <em>every possible graph</em> up to relabeling. Only the six-cycle could win at every size, and the four-vertex count rules it out.</p></section>
+<footer class="foot"><a href="https://arxiv.org/pdf/2611.10985v4#page=23" target="_blank" rel="noopener noreferrer">Mukherjee and Ray, Problem 6.6 ↗</a><a href="Explore.html">Try the largest-jump puzzle →</a></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), V=Array.from({length:7},(_,i)=>i), sizes=[2,3,4,5,6,7], rings=[3,4,5,6], data={}, ALL=127;
+const bit=(m,i)=>Boolean(m & (1<<i)), pop=m=>V.filter(i=>bit(m,i)).length;
+function graph(c){
+ const N=V.map(()=>[]),edges=[];
+ function link(i,j){N[i].push(j);N[j].push(i);edges.push([i,j]);}
+ for(let i=0;i<c;i++)link(i,(i+1)%c);
+ for(let i=c;i<7;i++)link(i===c?0:i-1,i);
+ function connected(m){
+   if(!m)return false;
+   let seen=1<<V.find(i=>bit(m,i));
+   for(let pass=0;pass<7;pass++)for(const i of V)if(bit(seen,i))for(const j of N[i])if(bit(m,j))seen|=1<<j;
+   return seen===m;
+ }
+ function move(m){for(const i of V)if(bit(m,i)){const a=N[i].filter(j=>!bit(m,j));if(a.length===1)return [i,a[0]];}return null;}
+ const wins=Array.from({length:8},()=>[]);
+ for(let seed=1;seed<=ALL;seed++)if(connected(seed)){
+   let m=seed, step;
+   while((step=move(m)))m|=1<<step[1];
+   if(m===ALL)wins[pop(seed)].push(seed);
+ }
+ const rad=[0,0,0,80,89,104,109][c], min=Math.min(...V.slice(0,c).map(i=>Math.cos(i*2*Math.PI/c))),cx=37-rad*min;
+ const pt=V.map(i=>i<c?[cx+rad*Math.cos(i*2*Math.PI/c),141+rad*Math.sin(i*2*Math.PI/c)]:[cx+rad+(463-cx-rad)*(i-c+1)/(7-c),141]);
+ return {N,edges,connected,move,wins,pt};
+}
+function button(label,action){const b=document.createElement('button');b.textContent=label;b.onclick=action;return b;}
+let c=6,seed=3,blue=seed,size=2;
+const tabs=[],cells=[],nodes=[];
+for(const n of sizes){const h=document.createElement('th');h.scope='col';h.textContent=n;document.querySelector('thead tr').append(h);}
+for(const r of rings){
+ data[r]=graph(r);
+ const b=button(r,()=>choose(r,size,0));tabs.push(b);$('choices').append(b);
+ const row=document.createElement('tr'),head=document.createElement('th');head.scope='row';head.textContent=r;row.append(head);
+ for(const n of sizes){
+   const td=document.createElement('td'),count=data[r].wins[n].length;
+   const cell=button(count,()=>choose(r,n,0));cell.className='cell';cell.setAttribute('aria-label','Cycle '+r+', size '+n+', '+count+' winning sets');
+   cells.push({cell,r,n,head,count});td.append(cell);row.append(td);
+ }
+ document.querySelector('tbody').append(row);
+}
+for(const {cell,r,n,count} of cells)if((n===2||n===4)&&count===Math.max(...rings.map(a=>data[a].wins[n].length)))cell.classList.add('winner');
+for(const i of V){
+ const b=button(i+1,()=>{seed^=1<<i;blue=seed;if(pop(seed)>=2)size=pop(seed);draw();});
+ nodes.push(b);$('board').append(b);
+}
+function choose(r,n,index){c=r;size=n;const sets=data[c].wins[size];seed=sets[index%sets.length];blue=seed;draw();}
+function draw(last=''){
+ const {pt,edges,connected,move,wins}=data[c], h=pop(seed);
+ tabs.forEach((b,i)=>b.setAttribute('aria-pressed',rings[i]===c));
+ const svg=$('board').querySelector('svg');svg.replaceChildren();
+ for(const [u,v] of edges){
+   const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+   Object.entries({x1:pt[u][0],y1:pt[u][1],x2:pt[v][0],y2:pt[v][1],stroke:bit(blue,u)&&bit(blue,v)?'#124f95':'#819696','stroke-width':3}).forEach(([k,x])=>line.setAttribute(k,x));
+   svg.append(line);
+ }
+ nodes.forEach((b,i)=>{
+   b.style.left=pt[i][0]/5+'%';b.style.top=pt[i][1]*100/282+'%';
+   const start=bit(seed,i), forced=bit(blue,i)&&!start;
+   b.className='vertex'+(start?' initial':forced?' forced':'');b.setAttribute('aria-pressed',start);
+   b.setAttribute('aria-label','Vertex '+(i+1)+', '+(start?'starting blue':forced?'forced blue':'white')+', neighbors '+data[c].N[i].map(j=>j+1).join(', '));
+ });
+ for(const a of cells){a.cell.setAttribute('aria-pressed',c===a.r&&a.n===h);a.head.classList.toggle('current',a.r===c);}
+ let msg='',m=move(blue);
+ $('step').disabled=!connected(seed)||!m||blue===ALL;
+ $('step').textContent=blue===ALL?'Won':'One move';
+ $('next').disabled=wins[size].length===1&&seed===ALL;
+ $('clear').disabled=!seed;
+ if(!seed)msg='Choose a connected starting set by selecting vertices. You can also pick a count in the table.';
+ else if(!connected(seed))msg='The starting set is disconnected. Add the vertices along a path between your choices.';
+ else if(blue===ALL)msg='All seven are blue. This starting set wins.';
+ else if(!m)msg='Stuck. No blue vertex has exactly one white neighbor. Try changing your starting set.';
+ else msg='Vertex '+(m[0]+1)+' can color '+(m[1]+1)+', its only white neighbor. Choose “One move” to do it.';
+ $('status').textContent=last+msg;
+ const where=wins[h].indexOf(seed);
+ $('caption').textContent=h<2?'A single vertex cannot force this graph.':where>=0?'Cycle '+c+'  ·  Size '+h+'  ·  Winning set '+(where+1)+' of '+wins[h].length:'Cycle '+c+'  ·  Size '+h+'  ·  This selection is outside the winning sets.';
+}
+$('step').onclick=()=>{const m=data[c].move(blue);if(m&&data[c].connected(seed)){blue|=1<<m[1];draw((m[0]+1)+' colored '+(m[1]+1)+'. ');}};
+$('clear').onclick=()=>{seed=blue=0;draw();};
+$('next').onclick=()=>choose(c,size,data[c].wins[size].indexOf(seed)+1);
+draw();
+</script>
+</body>
+</html>
