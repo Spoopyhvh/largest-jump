@@ -1,4 +1,4 @@
-"""Finite checks for the bounded-jumps note. Python 3.10+, standard library only.
+"""Finite checks for Conjectures 1 and 2. Python 3.10+, standard library only.
 No simulation of limiting regimes and no numerical step in the proof.
 """
 from bisect import bisect_left
@@ -241,4 +241,3 @@ if __name__ == "__main__":
     check_fourier()
     check_constants()
     check_joins()
-

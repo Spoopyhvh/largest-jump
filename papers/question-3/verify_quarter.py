@@ -1,4 +1,4 @@
-"""Finite consistency checks for QUARTER-POWER.md and GAUSSIAN.md.
+"""Finite consistency checks for the single proof of Question 3 in paper.md.
 
 Everything here uses integers or exact rationals. No asymptotic bound is
 inferred from the finite calculations. Python 3.10+, no external modules.
@@ -6,6 +6,7 @@ inferred from the finite calculations. Python 3.10+, no external modules.
 from collections import defaultdict
 from fractions import Fraction as F
 from itertools import product, permutations
+from pathlib import Path
 
 
 def canonical_labels(sigma):
@@ -27,7 +28,7 @@ def table(word, d):
 
 
 def local_tests(P, Q, sigma, d):
-    # Formula (12) uses inclusive prefix counts at the position and image.
+    # Formula (3) uses inclusive prefix counts at the position and image.
     for i,c in enumerate(P[0]):
         x = P[1][i+1]
         y = Q[1][sigma[i]+1]
@@ -64,7 +65,7 @@ def check_canonical():
 def check_gaussian():
     # Standard scalar bridge covariance multiplied by l.
     # The law of shifted (-Q1,Qd) has a cross term. Adding the independent
-    # noise in G1 cancels it identically. Check every grid covariance below.
+    # noise in Section 17 cancels it identically. Check every grid covariance below.
     tests=0
     diffs=0
     for d in range(2,11):
@@ -92,27 +93,51 @@ def check_gaussian():
 
 
 def check_exponents():
-    half=F(1,2)
-    cut,block,strip=F(999,1000),F(4,5),F(17,25)
-    weight=1-block
-    near=weight+3*(block-cut)/2
-    bad_edge=weight+3*(strip-cut)/2
-    double=weight+3*(block-cut)
-    shift_error=half-strip/2
-    per_block=block/4-block/2
-    assert shift_error==F(4,25)<block/4
-    assert near==F(-985,10000)
-    assert bad_edge==F(-2785,10000) and double==F(-397,1000)
-    assert max(bad_edge,double,near+per_block)<F(-27,100)
-    assert (strip-block)>per_block   # lower survival power beats coupling error
-    errors = [
-        half+bad_edge, half+double, half+near+per_block,
-        block/2+near+(F(1,4)-block/2), strip/2+strip-block,
-        F(1,4)+cut/2-1+half, F(2,3)-1+half, block/4, shift_error
-    ]
-    assert max(errors)==F(499,2000)<F(1,4)
-    print("PASS  exact power comparison. Largest final error exponent in mean units:",
-          max(errors), "< 1/4, before logarithmic factors.")
+    """Compute the powers independently, then check the printed table in Section 2."""
+    half, quarter = F(1, 2), F(1, 4)
+    cut, block, strip = F(999, 1000), F(4, 5), F(17, 25)
+    count = 1 - block
+    gap = (block - cut) / 2
+    edge = count + 3 * (strip - cut) / 2
+    double = count + 6 * gap
+    near = count + 3 * gap
+    shift = half - strip / 2
+    shuffle = block / 4
+    test = shuffle - block / 2
+    symmetric = quarter - block / 2
+    contact = count + 4 * gap + symmetric
+    cuts = max(F(2, 3) - 1, quarter + cut / 2 - 1)
+    trim = strip - block + strip / 2
+    reference = max(cuts, edge, double, near + test, contact, -half)
+    assert shift < shuffle < quarter < strip / 2 < block / 2 < cut / 2 < half
+    assert strip - block > test   # survival dominates approximation error
+    assert max(edge, double, near + test, contact) < F(-27, 100)
+    assert count + max(edge, double) < 0   # repeated bad data in Section 21
+    assert max(quarter + near, trim, half + edge, half + double, shuffle,
+               half + near + test, block / 2 + near + symmetric) < F(23, 100)
+    assert reference + half == F(499, 2000) < quarter
+
+    expected = {
+        "Cut comparison": (cuts,),
+        "Bad endpoints": (edge,),
+        "Two small gaps": (double,),
+        "Near blocks": (near,),
+        "Order comparison": (near + test,),
+        "Near and at width wall": (contact,),
+        "Bad data in the mean": (half + max(edge, double),),
+        "Trimming in the mean": (trim,),
+        "Shuffle and time shift": (shuffle, shift),
+        "Summed reference error": (reference + half,),
+    }
+    paper = Path(__file__).with_name("paper.md").read_text(encoding="utf-8")
+    table = paper.split("| Error | Power of $n$ | Calculation |", 1)[1].split("\n\n", 1)[0]
+    rows = [line.strip("|").split("|") for line in table.splitlines() if line.startswith("| ")]
+    assert len(rows) == len(expected)
+    for name, powers, _ in rows:
+        values = tuple(F(x.strip()) for x in powers.strip().strip("$").replace("\\", "").split(","))
+        assert values == expected.pop(name.strip()), (name, values)
+    assert not expected
+    print(f"PASS  All {len(rows)} error rows, largest mean error power {reference + half} < 1/4.")
 
 
 if __name__=="__main__":
@@ -121,4 +146,3 @@ if __name__=="__main__":
     check_canonical()
     check_gaussian()
     check_exponents()
-

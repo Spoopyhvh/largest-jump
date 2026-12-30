@@ -1,8 +1,8 @@
 # Bounded jumps beyond the critical window
 
-## A sharp counting formula for permutations with no long increasing subsequence
+## Conjectures 1 and 2 on permutations with no long increasing subsequence
 
-Research note · 29 December 2026 · AI-generated draft for review
+Paper I · 29 December 2026 · Research draft for independent review
 
 **Abstract.** Arrange the numbers from $1$ to $n$ so that no $d+1$ of them occur in increasing order. What fraction of these arrangements have all neighbouring values at distance at most $m$? We derive a uniform estimate when $n/m^2$ is large. It gives the exponential rate and the leading multiplier proposed in Conjectures 1 and 2 of Schubr [1, §10]. The proof cuts a pair of words at two times chosen from the words themselves. At these cuts the coordinates of a walk are well separated. This makes it possible to change the middle without losing the unique encoding of a permutation. A shorter instance, where the jump bound costs almost nothing, determines the contribution of both ends.
 
@@ -14,11 +14,13 @@ $$v=n/m^2,\quad r=d-1,\quad D=d(d-1)/2,\quad p=2D+r=d^2-1,$$
 
 $$S=\prod_{j=1}^{d-1}j!,\quad \gamma=\pi^2d^2(d^2-1)/3,\quad K=(2\pi)^{2D+r/2}(2d)^{p/2}S/\sqrt d.$$
 
-**Theorem.** There exist $c>0$ and $v_0>0$ such that, uniformly for all sufficiently large $m$ and $v\ge v_0$,
+**Theorem 1 (Uniform estimate).** There exist $c>0$ and $v_0>0$ such that, uniformly for all sufficiently large $m$ and $v\ge v_0$,
 
 $$\log\frac{a_n(m)}{a_n}=-\gamma v+\frac p2\log v+\log K+O\bigl(e^{-cv}+m^{-1/4}+v\sqrt{(\log m)/m}\bigr). \tag{1}$$
 
-Consequently, if $m\to\infty$ and $v\to\infty$, then $\log(a_n(m)/a_n)\sim-\gamma v$. If also $v\sqrt{(\log m)/m}\to0$, then
+**Conjecture 1 (Logarithmic rate).** If $m\to\infty$ and $v\to\infty$, then $\log(a_n(m)/a_n)\sim-\gamma v$.
+
+**Conjecture 2 (Leading multiplier).** If in addition $v\sqrt{(\log m)/m}\to0$, then
 
 $$\frac{a_n(m)}{a_n}\sim K v^{p/2}e^{-\gamma v}. \tag{2}$$
 
@@ -290,9 +292,9 @@ Taking logarithms yields (1). This proves both stated consequences. The error te
 
 ### 12. Checks, sources and scope
 
-The proof concerns fixed $d$ and diverging $m$. The companion proof [Sharp order of the critical-window error](SHARP-RATE.md) addresses Question 3 in [1, §10]. The two conjectures addressed here are in edition 4 of that preprint. This note makes no claim of publication priority.
+The proof concerns fixed $d$ and diverging $m$. It addresses Conjectures 1 and 2 of [1, §10] without assuming any rate of convergence in the critical window. No publication priority is claimed.
 
-**Finite verification.** Run the accompanying standard-library Python program with the command below. Do not disable assertions.
+**Finite verification.** From the directory containing this paper, run the standard-library Python program below. Do not disable assertions.
 
 `python -I -B verify.py`
 
@@ -319,4 +321,4 @@ The computations are reproducibility checks. None is used to deduce the asymptot
 
 [7] Richard P. Stanley. [Increasing and decreasing subsequences of permutations and their variants](https://arxiv.org/abs/math/0512035). See Theorem 7 and equation (20) for Regev's asymptotic and the tableau count.
 
-**Provenance.** Drafted and checked by AI assistants in response to a request for low-computation mathematical research. It has not undergone human peer review or formal proof verification.
+**Review status.** This AI-assisted research draft has not been externally refereed or formally verified.

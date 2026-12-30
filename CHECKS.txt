@@ -1,6 +1,6 @@
-Finite checks and certificates | 29 December 2026
+Largest adjacent jump | Finite checks
 
-[01/15] bounded-jumps/verify.py
+[01/04] papers/conjectures-1-2/verify.py
 PASS  46,233 permutations, all lengths 1..8. Matched 24 chamber returns.
 PASS  d=3, m=3 direct counts agree with Schubr section 9: 1 2 6 23 59 111 201 409 898
 PASS  4,235 exact affine reflection identities, d=2..5, three sums per case.
@@ -8,101 +8,20 @@ PASS  1,728 Fourier entries and leading factors. Max absolute errors 4.44e-16, 3
 PASS  Gaussian normalization and K_d agree for d=2..10 (floating point).
 PASS  162 two-sided word joins with changed rank matches, d=2..5.
 
-[02/15] bounded-jumps/verify_window.py
+[02/04] papers/question-3/verify_window.py
 PASS  36 exact two-ended bridge decompositions, including exits.
 PASS  d=2 bridge vs. theta series, n=16,64,144, absolute errors: 0.026633 0.0074475 0.0033759
 PASS  d=3 bridge vs. theta series, n=16,64,144, absolute errors: 0.14556 0.036964 0.01643
 PASS  d=4 bridge vs. theta series, n=16,64,144, absolute errors: 0.20388 0.040668 0.017167
 
-[03/15] bounded-jumps/verify_quarter.py
+[03/04] papers/question-3/verify_quarter.py
 PASS  79,786 matched word pairs, 1,425 canonical pairs, all local rank tests.
 PASS  11,835 shifted covariance entries and 414 adjacent-interval variances.
-PASS  exact power comparison. Largest final error exponent in mean units: 499/2000 < 1/4, before logarithmic factors.
+PASS  All 10 error rows, largest mean error power 499/2000 < 1/4.
 
-[04/15] bounded-jumps/verify_wall.py
+[04/04] papers/question-3/verify_wall.py
 PASS  1,175 exact ordered half-step counts by alternating the start.
 PASS  20,736 reflected upper-wall counts and as many telescoping tails.
 
-[05/15] bounded-jumps/verify_dyck_gap.py
-Dyck paths of semilength 1 through 9: 6917.
-Peak rotation, conditional sign counts, permutations and D1 passed.
-Blocks with h>0: 72032.
-Nonidentity left rotations: 42572. Nonidentity swaps: 27754.
-All local inverses, admissibility checks and offsets passed.
-
-[06/15] graph/verify.py --through 11
-order  graphs  leaf-count families  nonempty subsets
-    4       1                    1                15
-    5       4                    2               124
-    6      12                    3               756
-    7      32                    4              4064
-    8      88                    5             22440
-    9     239                    6            122129
-   10     656                    7            671088
-   11    1805                    8           3694835
-PASS: 2837 unlabelled graphs with leaves, 36 families, 4515451 nonempty subsets.
-All extrema and all maximal one-leaf cases agree with the theorem.
-
-[07/15] graph/verify_unimodality.py --through 11
-Orders 5 through 11: 130 forks, 100 distinct-root graphs.
-All 230 formulas and unimodality checks passed.
-Tested 265,562 nonempty blue sets directly.
-
-[08/15] graph/verify_pairs.py
-Arm lengths 1 through 5, with 1 to 3 arms in each group.
-Passed 461 single lists and 9,900 ordered removals in (1).
-Passed 3,025 ordered pairs for signed ratios, reversals and (2).
-
-[09/15] graph/verify_roots.py --through 11
-Orders 3 to 11. All 2,846 graphs passed unimodality by direct coloring of 4,519,530 nonempty subsets.
-Theorem cases: 1,205, 772, 180. Outside scope: 689.
-Gap lengths, coefficient ratios, and polynomials verified for 2,157 graphs (3,436,411 subsets).
-
-[10/15] graph/verify_connected.py --through 8
-order  connected graphs  families  nonempty subsets
-    3                 2         2                14
-    4                 6         4                90
-    5                21         5               651
-    6               112         6              7056
-    7               853         7            108331
-    8             11117         8           2834835
-PASS: 12111 unlabelled connected graphs, 32 families, 2950977 nonempty subsets.
-
-[11/15] graph/verify_residues.py
-PASS: p=6..33, all reduced profiles and all residue classes
-Profiles: 130696
-Same-k, same-S pairs: 6383795
-Pairs needing the higher-cost sign test: 1838
-Unresolved ties: 0
-
-[12/15] oeis/verify.py
-Direct involution counts by descents and fixed points agree through n=10.
-All 33 terms transcribed from OEIS A399659 agree.
-Path DP and positive walk agree through n=40 for both tested z weights
-at all 42 integer weights y=0,...,41.
-Published fraction agrees at z=1 throughout the same range.
-Total for n=40: 110465450391578.
-
-[13/15] oeis/certify_poles.py
-Rouche certificate passed: 0.0066 > 0.00017 + 0.002.
-Certified prefixes for s = 0.558850618058606230215533616158...
-  mu = 2.34823756277364415252..., C = 0.16242815939391331231..., -res = 0.06917024153299876370...
-Certified prefixes for s = 0.682154075587922981561808890476...
-  mu = 2.14809855321658414862..., C = 0.02991086158223806402..., -res = 0.01392434324647220783...
-Original path counts confirm both scaled coefficient prefixes at n=40,100,220.
-
-[14/15] oeis/compare_terms.py
-PASS  All 221 exact terms from n=0 through 220 agree by two methods.
-PASS  All 33 published initial terms agree.
-a(220) = 594166418234529013350322231550212615170609570730360819725505128780981664016912960
-
-[15/15] identities/verify.py
-Direct expansion versus local formula: 3144 counts match.
-Of these, 510 include a gap in the transition range.
-Event sweep versus quadratic closed form: 205 counts match.
-Binary quadratic example, number of unit coefficients at n = 2,4,...,32:
-2, 4, 4, 8, 8, 16, 16, 16, 32, 32, 32, 32, 32, 64, 64, 64
-Second quadratic example (N, unit count, double count): [(6, 8, 116), (7, 16, 112), (10, 16, 112), (11, 16, 232), (12, 32, 224)]
-
-PASS  All 15 check suites completed.
+PASS  Completed 4 of 4 selected checks.
 Finite checks do not establish the general asymptotic estimates.
