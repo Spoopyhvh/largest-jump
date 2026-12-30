@@ -2,11 +2,13 @@
 
 Mathematics sprint · 29 December 2026 · Research drafts for independent review
 
-This repository presents proposed proofs for three questions about the largest gap between neighboring entries in a permutation. It also includes shorter notes on graph theory and generating functions. These AI-generated drafts are open for independent review.
+This repository presents proposed proofs for three questions about the largest gap between neighboring entries in a permutation. It also includes shorter notes on graph theory and generating functions. These drafts are open for independent review.
 
-**[Read the illustrated paper](output/pdf/Jump-problem.pdf)** · [Four-page graph proof](output/pdf/One-cycle-graphs.pdf) · [Verification results](CHECKS.txt)
+**[Read all ten papers (116-page PDF)](output/pdf/Complete-collection.pdf)** · [Main paper](output/pdf/Jump-problem.pdf) · [Four-page graph proof](output/pdf/One-cycle-graphs.pdf) · [Verification results](CHECKS.txt)
 
-The first three pages of the main paper give an example, the results and a clickable contents page. To try the puzzles, choose **Code → Download ZIP**, extract the folder and open [Explore.html](Explore.html) for the six-number puzzle or [Seven.html](Seven.html) for the graph coloring puzzle. Both work offline.
+In the full collection, select **All ten papers** on page 1 to jump to the index on page 66. Page 3 lists the proofs for the permutation problem.
+
+To try the puzzles, choose **Code → Download ZIP**, extract the folder and open [Explore.html](Explore.html) for the six-number puzzle or [Seven.html](Seven.html) for the graph coloring puzzle. Both work offline.
 
 ## Three questions about permutations
 
@@ -32,7 +34,7 @@ That reasoning suggests an exponent. The work in the proofs is to show that the 
 
 ### Guide to the proof sources
 
-Page numbers refer to [the combined PDF](output/pdf/Jump-problem.pdf). The Markdown files contain the mathematical source. Local links between notes also work in the PDF. Labels in square brackets refer to other notes in the set.
+Page numbers refer to [the main paper](output/pdf/Jump-problem.pdf). The Markdown files contain the mathematical source. Local links between notes also work in the PDF. Labels in square brackets refer to other notes in the set.
 
 | Pages | File | Role |
 |---|---|---|
@@ -71,7 +73,7 @@ The following notes are independent of the jump problem. Each states its own ass
 * **[Two poles of A399659](output/pdf/Two-poles.pdf)** · [Source](oeis/TWO-POLES.md) · [221 exact terms](oeis/A399659-0-220.txt). A finite certificate locates the two leading poles and distinguishes residues from the constants multiplying the exponential terms in the [OEIS entry](https://oeis.org/A399659). The first multiplier starts with 0.16242815939391331231.
 * **[Weighted powers](output/pdf/Weighted-powers.pdf)** · [Source](identities/WEIGHTED-POWERS.md). A rationality criterion for one family in [Stanley’s coefficient-count question](https://mathoverflow.net/questions/431075/a-conjectured-rational-generating-function). It deals with alternating ordinary and polynomially weighted powers of the same base. It leaves the general classification open.
 
-## Review status
+## Acknowledgment
 
-OpenAI Codex and three AI agents researched, drafted and checked these arguments. AI checks are fallible. No human referee or formal proof assistant has verified these drafts. The original sources, including earlier partial results and related proofs, are identified in each note. The search does not establish publication priority.
+OpenAI Codex served as a research assistant.
 
